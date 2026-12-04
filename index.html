@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Interactive Editorial 3D</title>
+  <title>Cinema Frame Sequence</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
@@ -11,76 +11,62 @@
     body {
       background: #e9e4cf; color: #161815;
       font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-      overflow-x: hidden;
+      overflow-x: hidden; height: 420vh;
     }
-    #glCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; touch-action: pan-y; }
-    #trailCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none; }
-    main { position: relative; z-index: 3; pointer-events: none; }
-    section {
-      min-height: 100vh; display: flex; flex-direction: column;
-      justify-content: center; padding: 12vh 7vw;
+    #glCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; touch-action: none; }
+    .stage {
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
+      perspective: 1100px; display: flex; align-items: center; padding: 0 8vw;
     }
-    .serif-hero {
+    .cue {
+      position: absolute; max-width: 82vw; opacity: 0;
+      transform: translate3d(0, 40px, -240px) scale(0.92);
+      filter: blur(10px); transition: opacity 0.25s ease-out;
+    }
+    .serif-title {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: clamp(3.6rem, 11vw, 8.5rem); font-weight: 600;
+      font-size: clamp(3.4rem, 11vw, 8.2rem); font-weight: 600;
       line-height: 0.92; letter-spacing: -0.03em;
     }
-    .serif-hero em { font-style: italic; font-weight: 500; }
-    .sub-caption {
-      margin-top: 16px; font-size: clamp(0.95rem, 2.2vw, 1.15rem);
-      max-width: 360px; opacity: 0.78;
-    }
-    .light-text { color: #fff4ee; text-shadow: 0 8px 30px rgba(60, 0, 10, 0.55); }
+    .serif-title em { font-style: italic; font-weight: 500; }
+    .cue-sub { margin-top: 14px; font-size: clamp(0.95rem, 2.4vw, 1.18rem); max-width: 380px; opacity: 0.82; }
+    .crimson-cue { color: #fff4ee; text-shadow: 0 10px 34px rgba(80, 0, 12, 0.65); }
     .hold-ring {
-      position: fixed; width: 76px; height: 76px; border-radius: 50%;
-      border: 1.5px solid rgba(255,255,255,0.65); transform: translate(-50%, -50%);
+      position: fixed; width: 78px; height: 78px; border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.75); transform: translate(-50%, -50%);
       pointer-events: none; z-index: 15; display: flex; align-items: center; justify-content: center;
-      font-size: 0.62rem; font-weight: 800; letter-spacing: 0.12em; color: #fff;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.5); transition: transform 0.12s ease;
+      font-size: 0.6rem; font-weight: 800; letter-spacing: 0.12em; color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.6);
     }
     .hold-ring svg { position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); transform: rotate(-90deg); }
-    .hold-ring circle { fill: none; stroke: #ff2e3b; stroke-width: 2.5; stroke-dasharray: 226; stroke-dashoffset: 226; }
-    .dock {
-      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 20;
-      display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px;
-      border-radius: 999px; background: rgba(255,255,255,0.82); backdrop-filter: blur(14px);
-      border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 12px 32px rgba(0,0,0,0.16);
-      pointer-events: auto;
-    }
-    .dock-note { font-size: 0.74rem; font-weight: 600; color: #222; white-space: nowrap; }
-    .dock-btn {
-      padding: 8px 14px; border-radius: 999px; border: none; background: #121316;
-      color: #fff; font-size: 0.75rem; font-weight: 700; cursor: pointer;
-    }
+    .hold-ring circle { fill: none; stroke: #ff253a; stroke-width: 2.5; stroke-dasharray: 226; stroke-dashoffset: 226; }
   </style>
 </head>
 <body>
   <canvas id="glCanvas"></canvas>
-  <canvas id="trailCanvas"></canvas>
 
   <div class="hold-ring" id="holdRing">
     <svg viewBox="0 0 82 82"><circle id="holdCircle" cx="41" cy="41" r="36"></circle></svg>
     <span id="holdLabel">TAP &amp;<br>HOLD</span>
   </div>
 
-  <main>
-    <section>
-      <div class="serif-hero">College<br><em>would</em></div>
-      <p class="sub-caption">Веди пальцем по экрану или зажми удержание — свет и объекты реагируют в реальном времени.</p>
-    </section>
-    <section>
-      <div class="serif-hero light-text">But,<br><em>That&rsquo;s</em> Bullsh*t</div>
-      <p class="sub-caption light-text">Багровые световые лучи, стеклянные панели и импульс при отпускании удержания.</p>
-    </section>
-    <section>
-      <div class="serif-hero">University<br><em>sells</em></div>
-      <p class="sub-caption">Золотые купюры, монеты и лепестки в едином пространстве.</p>
-    </section>
-  </main>
-
-  <div class="dock">
-    <span class="dock-note">Зажми экран или кнопку для импульса</span>
-    <button class="dock-btn" id="pulseBtn">Импульс</button>
+  <div class="stage">
+    <div class="cue" id="cue0">
+      <div class="serif-title">College<br><em>would</em></div>
+      <p class="cue-sub">Листай вниз по кадрам или зажми удержание.</p>
+    </div>
+    <div class="cue" id="cue1">
+      <div class="serif-title">Reaching<br><em>through</em></div>
+      <p class="cue-sub">Рука тянется сквозь сцену — веди пальцем, чтобы направлять её.</p>
+    </div>
+    <div class="cue crimson-cue" id="cue2">
+      <div class="serif-title">But,<br><em>That&rsquo;s</em> Bullsh*t</div>
+      <p class="cue-sub">Багровые лучи и осколки стекла вспыхивают на пике кадра.</p>
+    </div>
+    <div class="cue" id="cue3">
+      <div class="serif-title">University<br><em>sells</em></div>
+      <p class="cue-sub">Отпусти удержание — купюры и лепестки разлетятся импульсом.</p>
+    </div>
   </div>
 
   <script type="importmap">
@@ -95,189 +81,180 @@
     import * as THREE from 'three';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-    const glCanvas = document.getElementById('glCanvas');
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xe6dfc8, 0.032);
+    scene.fog = new THREE.FogExp2(0xe9e4cf, 0.028);
 
-    const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);
     camera.position.set(0, 0, 12);
 
-    const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('glCanvas'), antialias: true, alpha: true });
     renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.12;
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.75;
+    scene.environmentIntensity = 0.8;
 
-    const ambient = new THREE.AmbientLight(0xfff5dc, 1.1);
-    const keyLight = new THREE.DirectionalLight(0xfff0c2, 2.8);
+    const ambient = new THREE.AmbientLight(0xfff4d6, 1.1);
+    const keyLight = new THREE.DirectionalLight(0xfff0c2, 3.0);
     keyLight.position.set(4, 8, 7);
-    const crimsonLight = new THREE.PointLight(0xff1b2d, 0, 26);
-    crimsonLight.position.set(0, 1, 6);
-    scene.add(ambient, keyLight, crimsonLight);
+    const redLight = new THREE.PointLight(0xff1a2e, 0, 28);
+    redLight.position.set(0, 1.5, 6);
+    scene.add(ambient, keyLight, redLight);
 
     const beamGroup = new THREE.Group();
-    const beamGeo = new THREE.PlaneGeometry(0.45, 22);
     const beamMat = new THREE.MeshBasicMaterial({
-      color: 0xff2238, transparent: true, opacity: 0,
+      color: 0xff1e34, transparent: true, opacity: 0,
       side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
     });
-    for (let i = 0; i < 14; i++) {
-      const m = new THREE.Mesh(beamGeo, beamMat);
-      m.position.set((i - 6.5) * 1.35, 0, -3.5 + (i % 3) * 1.4);
-      m.rotation.z = (i - 6.5) * 0.025;
-      beamGroup.add(m);
+    for (let i = 0; i < 16; i++) {
+      const b = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 24), beamMat);
+      b.position.set((i - 7.5) * 1.25, 0, -4 + (i % 4));
+      b.rotation.z = (i - 7.5) * 0.02;
+      beamGroup.add(b);
     }
     scene.add(beamGroup);
 
-    function makeHand(colorHex) {
-      const g = new THREE.Group();
-      const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.42, metalness: 0.15 });
-      const palm = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.35, 0.42), mat);
-      palm.scale.set(1, 1, 0.8);
-      g.add(palm);
-      const offsets = [-0.42, -0.14, 0.14, 0.42];
-      offsets.forEach((ox, idx) => {
-        const len = 1.15 - Math.abs(idx - 1.5) * 0.14;
-        const finger = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, len, 6, 12), mat);
-        finger.position.set(ox, 0.75 + len * 0.45, 0.06);
-        finger.rotation.x = 0.22 + idx * 0.04;
-        g.add(finger);
-      });
-      const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.75, 6, 12), mat);
-      thumb.position.set(-0.68, -0.05, 0.22);
-      thumb.rotation.z = 0.75;
-      g.add(thumb);
-      return { g, mat };
-    }
+    const shoulder = new THREE.Group();
+    const elbow = new THREE.Group();
+    const wrist = new THREE.Group();
+    const fingers = [];
+    const handMat = new THREE.MeshStandardMaterial({ color: 0x4c9a67, roughness: 0.4, metalness: 0.12 });
 
-    const leftHand = makeHand(0x4f9d69);
-    leftHand.g.position.set(-2.6, -1.2, 1.5);
-    const rightHand = makeHand(0xd99b4e);
-    rightHand.g.position.set(2.8, 0.8, 1.0);
-    scene.add(leftHand.g, rightHand.g);
-          const petalCount = 36, coinCount = 24, shardCount = 28, billCount = 22;
+    const armSeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 2.4, 8, 16), handMat);
+    armSeg.position.set(0, 1.2, 0);
+    shoulder.add(armSeg, elbow);
+    elbow.position.set(0, 2.4, 0);
 
-    const petalGeo = new THREE.PlaneGeometry(0.36, 0.22);
-    const petalMat = new THREE.MeshStandardMaterial({
-      color: 0xffd38a, side: THREE.DoubleSide, transparent: true, opacity: 0.85, roughness: 0.5
+    const foreSeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 2.1, 8, 16), handMat);
+    foreSeg.position.set(0, 1.05, 0);
+    elbow.add(foreSeg, wrist);
+    wrist.position.set(0, 2.1, 0);
+
+    const palm = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.15, 0.34), handMat);
+    palm.position.set(0, 0.58, 0);
+    wrist.add(palm);
+
+    [-0.38, -0.13, 0.13, 0.38].forEach((fx, i) => {
+      const joint = new THREE.Group();
+      joint.position.set(fx, 1.15, 0);
+      const len = 1.05 - Math.abs(i - 1.5) * 0.14;
+      const phal = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, len, 6, 12), handMat);
+      phal.position.set(0, len * 0.5, 0);
+      joint.add(phal);
+      wrist.add(joint);
+      fingers.push(joint);
     });
-    const petals = new THREE.InstancedMesh(petalGeo, petalMat, petalCount);
 
-    const coinGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.06, 24);
-    coinGeo.rotateX(Math.PI / 2);
-    const coinMat = new THREE.MeshStandardMaterial({ color: 0xe6b245, metalness: 0.9, roughness: 0.2 });
-    const coins = new THREE.InstancedMesh(coinGeo, coinMat, coinCount);
+    shoulder.position.set(-2.6, -5.2, 1.5);
+    scene.add(shoulder);
+         const petalCount = 34, coinCount = 22, shardCount = 30, billCount = 22;
 
-    const shardGeo = new THREE.OctahedronGeometry(0.34, 0);
-    shardGeo.scale(0.45, 1.9, 0.16);
-    const shardMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffdce2, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.72
-    });
-    const shards = new THREE.InstancedMesh(shardGeo, shardMat, shardCount);
-
-    const billGeo = new THREE.BoxGeometry(1.15, 0.56, 0.025);
-    const billMat = new THREE.MeshStandardMaterial({ color: 0x4d7c56, roughness: 0.45, metalness: 0.15 });
-    const bills = new THREE.InstancedMesh(billGeo, billMat, billCount);
-
+    const petals = new THREE.InstancedMesh(
+      new THREE.PlaneGeometry(0.36, 0.22),
+      new THREE.MeshStandardMaterial({ color: 0xffd285, side: THREE.DoubleSide, transparent: true, opacity: 0.85, roughness: 0.5 }),
+      petalCount
+    );
+    const coins = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.3, 0.3, 0.06, 24).rotateX(Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: 0xe5b142, metalness: 0.9, roughness: 0.2 }),
+      coinCount
+    );
+    const shards = new THREE.InstancedMesh(
+      new THREE.OctahedronGeometry(0.35, 0).scale(0.45, 1.9, 0.16),
+      new THREE.MeshPhysicalMaterial({ color: 0xffe0e6, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.72 }),
+      shardCount
+    );
+    const bills = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(1.15, 0.56, 0.025),
+      new THREE.MeshStandardMaterial({ color: 0x4c7d55, roughness: 0.45, metalness: 0.15 }),
+      billCount
+    );
     scene.add(petals, coins, shards, bills);
 
-    function createPool(count) {
-      return Array.from({ length: count }, (_, idx) => ({
+    function makeItems(n) {
+      return Array.from({ length: n }, (_, idx) => ({
         idx,
         x: (Math.random() - 0.5) * 11,
         y: (Math.random() - 0.5) * 9,
         z: (Math.random() - 0.5) * 6,
         vx: 0, vy: 0, vz: 0,
         rx: Math.random() * 6, ry: Math.random() * 6, rz: Math.random() * 6,
-        vrx: (Math.random() - 0.5) * 0.03,
-        vry: (Math.random() - 0.5) * 0.03,
-        phase: Math.random() * Math.PI * 2
+        vrx: (Math.random() - 0.5) * 0.03, vry: (Math.random() - 0.5) * 0.03,
+        ph: Math.random() * Math.PI * 2
       }));
     }
-
     const pools = {
-      petals: createPool(petalCount),
-      coins: createPool(coinCount),
-      shards: createPool(shardCount),
-      bills: createPool(billCount)
+      petals: makeItems(petalCount),
+      coins: makeItems(coinCount),
+      shards: makeItems(shardCount),
+      bills: makeItems(billCount)
     };
-          const trailCanvas = document.getElementById('trailCanvas');
-    const tCtx = trailCanvas.getContext('2d');
+       const cues = [
+      document.getElementById('cue0'),
+      document.getElementById('cue1'),
+      document.getElementById('cue2'),
+      document.getElementById('cue3')
+    ];
     const holdRing = document.getElementById('holdRing');
     const holdCircle = document.getElementById('holdCircle');
     const holdLabel = document.getElementById('holdLabel');
 
-    const pointer = { x: innerWidth * 0.5, y: innerHeight * 0.5, nx: 0, ny: 0 };
-    const trail = [];
-    let holding = false, charge = 0, impulse = 0, scrollProg = 0, smoothScroll = 0;
+    let px = 0, py = 0, holding = false, charge = 0, burst = 0, targetP = 0, p = 0;
 
-    function syncSizes() {
-      camera.aspect = innerWidth / innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(innerWidth, innerHeight);
-      trailCanvas.width = innerWidth * Math.min(devicePixelRatio, 2);
-      trailCanvas.height = innerHeight * Math.min(devicePixelRatio, 2);
-      tCtx.setTransform(Math.min(devicePixelRatio, 2), 0, 0, Math.min(devicePixelRatio, 2), 0, 0);
-    }
-    syncSizes();
-    addEventListener('resize', syncSizes);
+    addEventListener('pointermove', (e) => {
+      const pt = e.touches ? e.touches[0] : e;
+      holdRing.style.left = pt.clientX + 'px';
+      holdRing.style.top = pt.clientY + 'px';
+      px = (pt.clientX / innerWidth) * 2 - 1;
+      py = -(pt.clientY / innerHeight) * 2 + 1;
+    }, { passive: true });
 
-    function onMove(e) {
-      const p = e.touches ? e.touches[0] : e;
-      pointer.x = p.clientX;
-      pointer.y = p.clientY;
-      pointer.nx = (p.clientX / innerWidth) * 2 - 1;
-      pointer.ny = -(p.clientY / innerHeight) * 2 + 1;
-      holdRing.style.left = pointer.x + 'px';
-      holdRing.style.top = pointer.y + 'px';
-      trail.push({ x: pointer.x, y: pointer.y, life: 1 });
-      if (trail.length > 26) trail.shift();
-    }
-    addEventListener('pointermove', onMove, { passive: true });
-    addEventListener('touchmove', onMove, { passive: true });
-
-    function startHold() { holding = true; holdRing.style.transform = 'translate(-50%,-50%) scale(1.15)'; }
-    function releaseHold() {
-      if (holding && charge > 0.12) {
-        impulse = 0.65 + charge * 1.1;
+    const downFn = () => { holding = true; };
+    const upFn = () => {
+      if (holding && charge > 0.15) {
+        burst = 0.7 + charge * 1.1;
         Object.values(pools).forEach((arr) => arr.forEach((it) => {
-          it.vx += (Math.random() - 0.5) * 0.45 * impulse;
-          it.vy += (Math.random() - 0.3) * 0.45 * impulse;
-          it.vz += (Math.random() - 0.5) * 0.45 * impulse;
+          it.vx += (Math.random() - 0.5) * 0.5 * burst;
+          it.vy += (Math.random() - 0.25) * 0.5 * burst;
+          it.vz += (Math.random() - 0.5) * 0.5 * burst;
         }));
       }
       holding = false;
-      holdRing.style.transform = 'translate(-50%,-50%) scale(1)';
-    }
-
-    document.getElementById('pulseBtn').addEventListener('pointerdown', (e) => { e.stopPropagation(); startHold(); });
-    addEventListener('pointerdown', (e) => { if (!e.target.closest('.dock')) startHold(); });
-    addEventListener('pointerup', releaseHold);
-    addEventListener('touchend', releaseHold);
-
+    };
+    addEventListener('pointerdown', downFn);
+    addEventListener('pointerup', upFn);
     addEventListener('scroll', () => {
       const maxS = document.documentElement.scrollHeight - innerHeight;
-      scrollProg = maxS > 0 ? scrollY / maxS : 0;
+      targetP = maxS > 0 ? scrollY / maxS : 0;
     }, { passive: true });
 
-    const dummy = new THREE.Object3D();
-    const bgLight = new THREE.Color(0xe9e4cf), bgDark = new THREE.Color(0x2a0509);
-    const curBg = new THREE.Color(), clock = new THREE.Clock();
+    const dummy = new THREE.Object3D(), colLight = new THREE.Color(0xe9e4cf), colRed = new THREE.Color(0x2b0509), curCol = new THREE.Color();
+    const clock = new THREE.Clock();
 
-    function stepPool(arr, mesh, t, gravY, floatAmp) {
+    function updateCues(prog) {
+      const total = cues.length;
+      cues.forEach((el, i) => {
+        const center = i / (total - 1);
+        const dist = Math.abs(prog - center);
+        const vis = Math.max(0, 1 - dist * 3.4);
+        const depth = (prog - center) * 320;
+        el.style.opacity = vis.toFixed(3);
+        el.style.transform = `translate3d(${(1 - vis) * -28}px, ${(prog - center) * -90}px, ${-depth}px) scale(${0.92 + vis * 0.08})`;
+        el.style.filter = `blur(${((1 - vis) * 10).toFixed(1)}px)`;
+      });
+    }
+
+    function stepPool(arr, mesh, t, grav, amp) {
       for (const it of arr) {
-        it.vx *= 0.93; it.vy = it.vy * 0.93 + gravY; it.vz *= 0.93;
-        it.x += it.vx + Math.cos(t * 0.7 + it.phase) * 0.008;
-        it.y += it.vy + Math.sin(t * 0.9 + it.phase) * floatAmp;
+        it.vx *= 0.93; it.vy = it.vy * 0.93 + grav; it.vz *= 0.93;
+        it.x += it.vx + Math.cos(t * 0.7 + it.ph) * 0.008;
+        it.y += it.vy + Math.sin(t * 0.9 + it.ph) * amp;
         it.z += it.vz;
-        if (it.y < -5.5) it.y = 5.5;
-        if (it.y > 5.5) it.y = -5.5;
-        if (it.x < -7) it.x = 7;
-        if (it.x > 7) it.x = -7;
+        if (it.y < -5.5) it.y = 5.5; if (it.y > 5.5) it.y = -5.5;
+        if (it.x < -7) it.x = 7; if (it.x > 7) it.x = -7;
         it.rx += it.vrx; it.ry += it.vry;
         dummy.position.set(it.x, it.y, it.z);
         dummy.rotation.set(it.rx, it.ry, it.rz);
@@ -287,58 +264,48 @@
       mesh.instanceMatrix.needsUpdate = true;
     }
 
-    function renderLoop() {
-      requestAnimationFrame(renderLoop);
+    function loop() {
+      requestAnimationFrame(loop);
       const t = clock.getElapsedTime();
-      smoothScroll += (scrollProg - smoothScroll) * 0.06;
+      p += (targetP - p) * 0.06;
       charge = holding ? Math.min(1, charge + 0.025) : Math.max(0, charge - 0.045);
-      impulse *= 0.9;
+      burst *= 0.9;
 
       holdCircle.style.strokeDashoffset = 226 - charge * 226;
       holdLabel.innerHTML = charge > 0.05 ? Math.round(charge * 100) + '%' : 'TAP &amp;<br>HOLD';
+      updateCues(p);
 
-      const crimsonMix = Math.max(charge, Math.sin(smoothScroll * Math.PI) * 0.85);
-      curBg.lerpColors(bgLight, bgDark, crimsonMix);
-      document.body.style.backgroundColor = '#' + curBg.getHexString();
-      scene.fog.color.copy(curBg);
-      beamMat.opacity = crimsonMix * 0.34;
-      crimsonLight.intensity = crimsonMix * 28;
-      beamGroup.rotation.z = Math.sin(t * 0.4) * 0.04 + pointer.nx * 0.06;
+      const redMix = Math.max(charge, Math.exp(-Math.pow((p - 0.66) / 0.22, 2)) * 0.92);
+      curCol.lerpColors(colLight, colRed, redMix);
+      document.body.style.backgroundColor = '#' + curCol.getHexString();
+      scene.fog.color.copy(curCol);
+      beamMat.opacity = redMix * 0.36;
+      redLight.intensity = redMix * 28;
+      handMat.color.setHex(redMix > 0.5 ? 0xd94b56 : 0x4c9a67);
 
-      leftHand.g.position.x = -2.5 + pointer.nx * 1.1;
-      leftHand.g.position.y = -1.1 + pointer.ny * 0.8 + Math.sin(t * 1.4) * 0.15;
-      leftHand.g.rotation.z = -0.35 + pointer.nx * 0.25;
-
-      rightHand.g.position.x = 2.7 + pointer.nx * 0.9;
-      rightHand.g.position.y = 0.7 + pointer.ny * 0.7 + Math.cos(t * 1.2) * 0.15;
-      rightHand.g.rotation.z = 0.4 - pointer.nx * 0.2;
+      const reach = Math.sin(p * Math.PI);
+      shoulder.position.x = -2.8 + reach * 2.4 + px * 0.8;
+      shoulder.position.y = -5.0 + reach * 2.2 + py * 0.6;
+      shoulder.rotation.z = -0.75 + reach * 0.65 + px * 0.25;
+      elbow.rotation.z = 0.55 - reach * 0.75 - py * 0.2;
+      wrist.rotation.z = -0.25 + reach * 0.35 + charge * 0.25;
+      fingers.forEach((f, idx) => { f.rotation.z = -0.15 - charge * 0.45 - idx * 0.04; });
 
       stepPool(pools.petals, petals, t, -0.004, 0.008);
       stepPool(pools.coins, coins, t, 0, 0.01);
       stepPool(pools.shards, shards, t, 0, 0.012);
       stepPool(pools.bills, bills, t, -0.002, 0.009);
 
-      camera.position.x = pointer.nx * 0.55 + (Math.random() - 0.5) * impulse * 0.35;
-      camera.position.y = pointer.ny * 0.4 + (Math.random() - 0.5) * impulse * 0.35;
+      camera.position.x = px * 0.5 + (Math.random() - 0.5) * burst * 0.35;
+      camera.position.y = py * 0.35 + (Math.random() - 0.5) * burst * 0.35;
       camera.lookAt(0, 0, 0);
-
-      tCtx.clearRect(0, 0, innerWidth, innerHeight);
-      for (let i = 0; i < trail.length; i++) {
-        const pt = trail[i];
-        pt.life *= 0.92;
-        if (pt.life > 0.04) {
-          tCtx.beginPath();
-          tCtx.arc(pt.x, pt.y, (i / trail.length) * 14 + 3, 0, Math.PI * 2);
-          tCtx.fillStyle = crimsonMix > 0.45
-            ? `rgba(255, 45, 65, ${pt.life * 0.25})`
-            : `rgba(110, 195, 135, ${pt.life * 0.25})`;
-          tCtx.fill();
-        }
-      }
-
       renderer.render(scene, camera);
     }
-    renderLoop();
+
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
+    });
+    loop();
   </script>
 </body>
 </html>
